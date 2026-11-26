@@ -315,6 +315,7 @@
   $('kgP').onclick=()=>{ $('kg').value=(+$('kg').value||0)+500; calc(); };
 
   function calc(){
+    store('lvl',$('lvl').value); store('kg',$('kg').value);
     const lvl=clamp(+$('lvl').value||0,0,100), kg=Math.max(0,+$('kg').value||0), rho=+$('rho').value||0;
     const H = orient==='h';
     const nowL = H ? cap*volFrac(lvl/100) : cap*lvl/100;
@@ -364,6 +365,9 @@
 
   const sp=load('plant'), sc=+load('cap'), sr=load('rho');
   if(sr) $('rho').value=sr;
+  const sl=load('lvl'), sk=load('kg');
+  if(sl!==null && sl!==''){ $('lvl').value=sl; $('lvlR').value=sl; }
+  if(sk!==null && sk!=='') $('kg').value=sk;
   markDens();
   airbusLabel();
   const pb = sp && document.querySelector('#plants button[data-p="'+sp+'"]');
