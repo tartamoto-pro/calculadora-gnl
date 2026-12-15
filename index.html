@@ -264,8 +264,8 @@
     calc();
   }
   document.querySelectorAll('#orient button').forEach(b=>b.onclick=()=>{ markPlant(null); setOrient(b.dataset.o,true); airbusLabel(); });
-  let plant=null, LIN=false; /* LIN: el indicador marca % de litros aunque el depósito sea horizontal */
-  function markPlant(id){ plant=id; if(!id){ LIM=95; LIN=false; } document.querySelectorAll('#plants button').forEach(b=>b.classList.toggle('on', b.dataset.p===id)); store('plant', id||''); $('airbusHint').style.display='none'; }
+  let plant=null, LIN=true; /* LIN: el indicador marca % de litros aunque el depósito sea horizontal */
+  function markPlant(id){ plant=id; if(!id){ LIM=95; LIN=true; } document.querySelectorAll('#plants button').forEach(b=>b.classList.toggle('on', b.dataset.p===id)); store('plant', id||''); $('airbusHint').style.display='none'; }
   function airbusLabel(){ if(!$('airbusSub')) return; const c=+load('airbus_cap'); $('airbusSub').textContent = c ? fmt(c)+' L · '+((load('o_'+c)||DEF_O[c]||'v')==='h'?'horizontal':'vertical')+' (por confirmar)' : 'tamaño por confirmar · elígelo abajo'; }
   function setPlant(b){
     if(!b.dataset.c){
@@ -276,7 +276,7 @@
       return;
     }
     markPlant(b.dataset.p);
-    LIM = +(b.dataset.l||95); LIN = !!b.dataset.lin;
+    LIM = +(b.dataset.l||95); LIN = true;
     $('otherBox').style.display='none'; $('otherLink').textContent='Otro depósito…';
     cap=+b.dataset.c;
     document.querySelectorAll('#tanks button').forEach(x=>x.classList.toggle('on', +x.dataset.v===cap));
