@@ -141,7 +141,7 @@
     <div class="lbl"><i>1</i>Planta</div>
     <div class="tanks plants" id="plants">
       <button data-p="hellin" data-c="128610" data-o="h">Hellín<small>128.610 L · horizontal</small></button>
-      <button data-p="tobarra" data-c="59900" data-o="h">Tobarra<small>59.900 L · horizontal</small></button>
+      <button data-p="tobarra" data-c="59900" data-o="h" data-lin="1">Tobarra<small>59.900 L · horizontal</small></button>
       <button data-p="casas" data-c="59990" data-o="v">Casas-Ibáñez<small>59.990 L · vertical</small></button>
       <button data-p="castillejo" data-c="60000" data-o="v" data-l="90">Castillejo<small>Gasinera · 60.000 L · vertical · máx. 90 %</small></button>
       <button data-p="airbus" data-c="59752" data-o="h" style="grid-column:1/-1">Airbus Albacete<small>59.752 L · horizontal</small></button>
@@ -264,8 +264,8 @@
     calc();
   }
   document.querySelectorAll('#orient button').forEach(b=>b.onclick=()=>{ markPlant(null); setOrient(b.dataset.o,true); airbusLabel(); });
-  let plant=null;
-  function markPlant(id){ plant=id; if(!id) LIM=95; document.querySelectorAll('#plants button').forEach(b=>b.classList.toggle('on', b.dataset.p===id)); store('plant', id||''); $('airbusHint').style.display='none'; }
+  let plant=null, LIN=false; /* LIN: el indicador marca % de litros aunque el depósito sea horizontal */
+  function markPlant(id){ plant=id; if(!id){ LIM=95; LIN=false; } document.querySelectorAll('#plants button').forEach(b=>b.classList.toggle('on', b.dataset.p===id)); store('plant', id||''); $('airbusHint').style.display='none'; }
   function airbusLabel(){ if(!$('airbusSub')) return; const c=+load('airbus_cap'); $('airbusSub').textContent = c ? fmt(c)+' L · '+((load('o_'+c)||DEF_O[c]||'v')==='h'?'horizontal':'vertical')+' (por confirmar)' : 'tamaño por confirmar · elígelo abajo'; }
   function setPlant(b){
     if(!b.dataset.c){
@@ -276,7 +276,7 @@
       return;
     }
     markPlant(b.dataset.p);
-    LIM = +(b.dataset.l||95);
+    LIM = +(b.dataset.l||95); LIN = !!b.dataset.lin;
     $('otherBox').style.display='none'; $('otherLink').textContent='Otro depósito…';
     cap=+b.dataset.c;
     document.querySelectorAll('#tanks button').forEach(x=>x.classList.toggle('on', +x.dataset.v===cap));
@@ -308,7 +308,7 @@
   $('lvlP').onclick=()=>setLvl((+$('lvl').value||0)+1);
   $('kg').oninput=calc;
   $('usarFalta').onclick=()=>{ const rho=+$('rho').value||0; if(rho<300||rho>550) return;
-    const lvl=clamp(+$('lvl').value||0,0,100), nowL = orient==='h' ? cap*volFrac(lvl/100) : cap*lvl/100;
+    const lvl=clamp(+$('lvl').value||0,0,100), nowL = (orient==='h' && !LIN) ? cap*volFrac(lvl/100) : cap*lvl/100;
     $('kg').value=Math.floor(Math.max(0,cap*LIM/100-nowL)*rho/1000/10)*10; calc();
     $('resCard').scrollIntoView({behavior:'smooth',block:'start'}); };
   $('kgM').onclick=()=>{ $('kg').value=Math.max(0,(+$('kg').value||0)-500); calc(); };
@@ -317,9 +317,9 @@
   function calc(){
     store('lvl',$('lvl').value); store('kg',$('kg').value);
     const lvl=clamp(+$('lvl').value||0,0,100), kg=Math.max(0,+$('kg').value||0), rho=+$('rho').value||0;
-    const H = orient==='h';
+    const HD = orient==='h', H = HD && !LIN;
     const nowL = H ? cap*volFrac(lvl/100) : cap*lvl/100;
-    $('resCard').classList.toggle('h',H);
+    $('resCard').classList.toggle('h',HD);
     $('hNote').style.display = H?'block':'none';
     $('volBox').style.display = H?'block':'none';
     $('lvlL').textContent='≈ '+fmt(nowL)+' L dentro ahora';
