@@ -227,7 +227,7 @@
       <div class="stat" id="volBox" style="display:none;grid-column:1/-1"><span>Llenado real en litros</span><b id="volPct">–</b></div>
     </div>
     <div class="alert ok" id="msg"></div>
-    <div class="note" id="hNote" style="display:none">Depósito horizontal: el nivel se toma como % de altura del indicador y se pasa a litros por la forma del cilindro. El aviso salta al llenado máximo de la placa en litros (95 % ≈ 90 % de altura). Si vuestro indicador ya marca litros, pon “Vertical”.</div>
+    <div class="note" id="hNote" style="display:none">Depósito horizontal: el nivel se toma como % de altura del indicador y se pasa a litros por la forma del cilindro. El máximo es la capacidad útil de la placa (95 % de los litros), que en el indicador es ≈ 90,3 %; la llave de punto alto empieza a dar líquido sobre el 91,7 %. Si vuestro indicador ya marca litros, pon “Vertical”.</div>
   </div>
 
   <div class="card">
@@ -321,12 +321,14 @@
     const nowL = H ? cap*volFrac(lvl/100) : cap*lvl/100;
     $('resCard').classList.toggle('h',HD);
     $('hNote').style.display = H?'block':'none';
+    const limInd = H ? hFrac(LIM/100)*100 : LIM;
+    const limTxt = H ? 'máximo (≈ '+fmt(limInd,1)+' % del indicador)' : LIM+' %';
     $('volBox').style.display = H?'block':'none';
     $('lvlL').textContent='≈ '+fmt(nowL)+' L dentro ahora';
     $('nowL').textContent=fmt(nowL)+' L';
     const m=$('msg'), bp=$('barP');
     const faltaL=Math.max(0,cap*LIM/100-nowL);
-    $('faltaLbl').textContent='Faltan para llenarlo al '+LIM+' %';
+    $('faltaLbl').textContent= H ? 'Faltan para llegar al '+fmt(limInd,1)+' % del indicador' : 'Faltan para llenarlo al '+LIM+' %';
     $('faltaL').textContent='≈ '+fmt(faltaL)+' L';
     $('faltaKg').textContent = (rho<300||rho>550) ? '–' : fmt(Math.floor(faltaL*rho/1000/10)*10)+' kg';
     if(rho<300||rho>550){
@@ -337,7 +339,7 @@
     const addL=kg/rho*1000, finL=nowL+addL, finV=finL/cap*100;
     const fin = H ? (finV>=100?100+(finV-100):hFrac(finL/cap)*100) : finV;
     const limH = H ? hFrac(LIM/100)*100 : LIM;
-    $('roomLbl').textContent='Caben hasta '+LIM+' %';
+    $('roomLbl').textContent= H ? 'Caben hasta '+fmt(limInd,1)+' % ind.' : 'Caben hasta '+LIM+' %';
     $('limLine').style.bottom = limH+'%';
     $('volPct').textContent = fmt(nowL/cap*100,1)+' % → '+fmt(finV,1)+' % de litros';
     const roomL=Math.max(0,cap*LIM/100-nowL), roomKg=roomL*rho/1000;
@@ -352,13 +354,13 @@
     $('vAdd').style.height=Math.min(fin,100)+'%';
 
     if(finV>LIM){
-      m.className='alert bad'; m.textContent='⛔ Se pasa del '+LIM+' % en '+fmt(kg-roomKg)+' kg. Máximo a descargar: '+fmt(roomKg)+' kg.';
+      m.className='alert bad'; m.textContent='⛔ Se pasa del '+limTxt+' en '+fmt(kg-roomKg)+' kg. Máximo a descargar: '+fmt(roomKg)+' kg.';
       bp.className='pill bad'; bp.textContent='No cabe';
     } else if(finV>LIM-3){
-      m.className='alert warn'; m.textContent='⚠️ Justo: queda a '+fmt(LIM-finV,1)+' puntos del '+LIM+' % en litros. Vigila el final de la descarga.';
+      m.className='alert warn'; m.textContent='⚠️ Justo: queda a '+fmt(H ? limInd-fin : LIM-finV,1)+' puntos del '+limTxt+'. Vigila el final de la descarga.';
       bp.className='pill warn'; bp.textContent='Justo';
     } else {
-      m.className='alert ok'; m.textContent='✔ Cabe. Aún entrarían '+fmt(roomKg-kg)+' kg más hasta el '+LIM+' %.';
+      m.className='alert ok'; m.textContent='✔ Cabe. Aún entrarían '+fmt(roomKg-kg)+' kg más hasta el '+limTxt+'.';
       bp.className='pill ok'; bp.textContent='Cabe';
     }
   }
